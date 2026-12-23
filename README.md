@@ -1,57 +1,66 @@
-# Sample Hardhat 3 Project (`mocha` and `ethers`)
+# Deploy Two Tokens — Hardhat 3 + TypeScript
 
-This project showcases a Hardhat 3 project using `mocha` for tests and the `ethers` library for Ethereum interactions.
+Two OpenZeppelin v5 smart contracts (**ERC-20** and **Non-Transferable ERC-721 Soulbound NFT**) built, tested, and deployed to the **Ethereum Sepolia** testnet using **Hardhat 3**, **TypeScript**, **Mocha**, **Chai**, **ethers.js**, and **pnpm**.
 
-To learn more about Hardhat 3, please visit the [Getting Started guide](https://hardhat.org/docs/getting-started#getting-started-with-hardhat-3). To share your feedback, join our [Hardhat 3](https://hardhat.org/hardhat3-telegram-group) Telegram group or [open an issue](https://github.com/NomicFoundation/hardhat/issues/new) in our GitHub issue tracker.
+---
 
-## Project Overview
+## Deployed Contracts & IPFS Metadata (Ethereum Sepolia)
 
-This example project includes:
+| Asset / Contract | Standard | Address / Identifier | Notes |
+| :--- | :--- | :--- | :--- |
+| **Deployer & Holder** | EOA Wallet | `0x334C070Be7275430c93DE5cC9Af4383135B3385f` | Holds `100.0 VCHR` and `SkillBadge #0` |
+| **VoucherToken (`VCHR`)** | ERC-20 (`Ownable`) | `0x7b7C7aA2e39847AE532E13E1Dad66e2E232d2083` | Owner-only `mint(to, amount)` (`18` decimals) |
+| **SkillBadge (`SKILL`)** | ERC-721 (`ERC721URIStorage`, `Ownable`) | `0x9f7b296A87740CbE9332d9a26F3086CDD46dAE31` | Non-transferable (Soulbound); reverts with `NonTransferableBadge()` on transfer |
+| **Badge Metadata JSON** | IPFS (`skill-badge.json`) | `ipfs://bafkreib34l7hjyjpsn7nttqwqgd4754jy7iyywp6kth5ig6bticoso6hby` | Pinned publicly on IPFS via Pinata (`tokenURI(0)`) |
 
-- A simple Hardhat configuration file.
-- Foundry-compatible Solidity unit tests.
-- TypeScript integration tests using `mocha` and ethers.js
-- Examples demonstrating how to connect to different types of networks, including locally simulating OP mainnet.
+---
 
-## Usage
+## Project Structure
 
-### Running Tests
-
-To run all the tests in the project, execute the following command:
-
-```shell
-npx hardhat test
+```text
+Deploy2Tokens/
+├── contracts/
+│   ├── VoucherToken.sol        # ERC-20 token with owner-restricted mint()
+│   └── SkillBadge.sol          # Non-transferable ERC-721 badge with IPFS tokenURI
+├── test/
+│   ├── VoucherToken.test.ts    # Unit & access-control tests for VoucherToken
+│   └── SkillBadge.test.ts      # Minting, tokenURI, and Soulbound revert tests
+├── scripts/
+│   └── deployAndDemo.ts        # Deploys both contracts to Sepolia, mints, and tests failed transfer
+├── skill-badge.json            # ERC-721 metadata JSON pinned to IPFS
+├── hardhat.config.ts           # Hardhat 3 & Sepolia RPC configuration
+└── package.json
 ```
 
-You can also selectively run the Solidity or `mocha` tests:
+---
 
-```shell
-npx hardhat test solidity
-npx hardhat test mocha
-```
+## Setup & Local Testing
 
-### Make a deployment to Sepolia
+1. **Install dependencies:**
+   ```bash
+   pnpm install
+   ```
 
-This project includes an example Ignition module to deploy the contract. You can deploy this module to a locally simulated chain or to Sepolia.
+2. **Compile contracts:**
+   ```bash
+   pnpm hardhat compile
+   ```
 
-To run the deployment to a local chain:
+3. **Run unit tests (Mocha + Chai):**
+   ```bash
+   pnpm hardhat test
+   ```
 
-```shell
-npx hardhat ignition deploy ignition/modules/Counter.ts
-```
+---
 
-To run the deployment to Sepolia, you need an account with funds to send the transaction. The provided Hardhat configuration includes a Configuration Variable called `SEPOLIA_PRIVATE_KEY`, which you can use to set the private key of the account you want to use.
+## Sepolia Deployment & Demo Script
 
-You can set the `SEPOLIA_PRIVATE_KEY` variable using the `hardhat-keystore` plugin or by setting it as an environment variable.
+1. **Configure Sepolia credentials** (via `.env` ignored by Git or Hardhat keystore):
+   * `SEPOLIA_RPC_URL` (e.g., `https://publicnode.com`)
+   * `SEPOLIA_PRIVATE_KEY` (dedicated Sepolia testnet wallet private key)
 
-To set the `SEPOLIA_PRIVATE_KEY` config variable using `hardhat-keystore`:
-
-```shell
-npx hardhat keystore set SEPOLIA_PRIVATE_KEY
-```
-
-After setting the variable, you can run the deployment with the Sepolia network:
-
-```shell
-npx hardhat ignition deploy --network sepolia ignition/modules/Counter.ts
-```
+2. **Deploy, mint, and verify Soulbound transfer restriction on Sepolia:**
+   ```bash
+   pnpm hardhat run scripts/deployAndDemo.ts
+   ```
+   The script deploys `VoucherToken` and `SkillBadge`, mints `100 VCHR` and `SkillBadge #0` (linked to the IPFS `tokenURI`), logs on-chain balances, and verifies that calling `transferFrom` on `SkillBadge #0` reverts with `NonTransferableBadge()`.
