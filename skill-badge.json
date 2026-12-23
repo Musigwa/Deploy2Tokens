@@ -1,0 +1,15 @@
+{
+    "name": "Solidity Smart Contract Builder #0",
+    "description": "Non-transferable Soulbound Skill Badge awarded for smart contract development.",
+    "image": "ipfs://bafybeibc5xr5ni5eisnsstuyxx5ttm536zermfwqhiin5tv2k5ba7xcshe",
+    "attributes": [
+        {
+            "trait_type": "Skill",
+            "value": "Solidity & Hardhat"
+        },
+        {
+            "trait_type": "Transferable",
+            "value": "No (Soulbound)"
+        }
+    ]
+}
